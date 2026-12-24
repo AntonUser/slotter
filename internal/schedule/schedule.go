@@ -26,7 +26,7 @@ type TimeError struct {
 }
 
 func (e *TimeError) Error() string {
-	return e.Error() + ":" + e.Time
+	return e.Err.Error() + ":" + e.Time
 }
 
 func (e *TimeError) Unwrap() error {
@@ -74,6 +74,9 @@ type Schedule struct {
 
 func New(store Storage) (*Schedule, error) {
 	slots, err := store.Load()
+	slices.SortFunc(slots, func(a, b Slot) int {
+		return minutes(a.Time) - minutes(b.Time)
+	})
 	if err != nil {
 		return nil, err
 	}
